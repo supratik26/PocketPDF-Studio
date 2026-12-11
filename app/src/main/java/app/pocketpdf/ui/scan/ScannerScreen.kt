@@ -570,8 +570,8 @@ private fun CameraStep(
                 Box(Modifier.widthIn(min = 104.dp), contentAlignment = Alignment.CenterEnd) {
                     androidx.compose.animation.AnimatedVisibility(
                         visible = state.pages.isNotEmpty(),
-                        enter = fadeIn(Motion.maybeInstant(reduceMotion, Motion.quick())),
-                        exit = fadeOut(Motion.maybeInstant(reduceMotion, Motion.exit())),
+                        enter = fadeIn(Motion.maybeInstant<Float>(reduceMotion, Motion.quick())),
+                        exit = fadeOut(Motion.maybeInstant<Float>(reduceMotion, Motion.exit())),
                     ) {
                         Button(
                             onClick = viewModel::goToReview,

@@ -3,6 +3,7 @@ package app.pocketpdf.ui.theme
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.VisibilityThreshold
@@ -71,7 +72,7 @@ object Motion {
     fun <T> slide(): SpringSpec<T> = spring(dampingRatio = 0.88f, stiffness = 750f)
 
     @Composable
-    fun <T> maybeInstant(reduce: Boolean = LocalReduceMotion.current, spec: AnimationSpec<T>): AnimationSpec<T> =
+    fun <T> maybeInstant(reduce: Boolean = LocalReduceMotion.current, spec: FiniteAnimationSpec<T>): FiniteAnimationSpec<T> =
         if (reduce) snap() else spec
 }
 
