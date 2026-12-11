@@ -1,0 +1,77 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write # lets the release step publish the APK
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      # Supports either an unzipped repository checkout or a committed PocketPDF*.zip archive.
+      - name: Find the project
+        id: src
+        run: |
+          ZIP=""
+          if [ -f PocketPDF.zip ]; then
+            ZIP="PocketPDF.zip"
+          else
+            ZIP=$(ls PocketPDF*.zip 2>/dev/null | head -n 1 || true)
+          fi
+          if [ -n "$ZIP" ]; then
+            mkdir -p _src
+            unzip -q -o "$ZIP" -d _src
+            if [ -f _src/PocketPDF/gradlew ]; then
+              echo "dir=_src/PocketPDF" >> "$GITHUB_OUTPUT"
+            else
+              echo "dir=_src" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Build debug APK
+        working-directory: ${{ steps.src.outputs.dir }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Run unit tests
+        working-directory: ${{ steps.src.outputs.dir }}
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PocketPDF-debug-apk
+          path: ${{ steps.src.outputs.dir }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish as the "latest" release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(ls "${{ steps.src.outputs.dir }}"/app/build/outputs/apk/debug/*.apk | head -n 1)
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest "$APK" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Pocket PDF, latest build" \
+            --notes "Build #${GITHUB_RUN_NUMBER}, commit ${GITHUB_SHA::7}."
