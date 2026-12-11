@@ -534,6 +534,7 @@ fun MobileReflowView(
             .displayCutoutPadding()
             .padding(top = topClearance, bottom = bottomClearance),
     ) {
+        val scheme = MaterialTheme.colorScheme
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -541,9 +542,12 @@ fun MobileReflowView(
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 6.dp)
                 .brutalGlassSurface(
-                    shape = RoundedCornerShape(24.dp),
-                    borderColor = MaterialTheme.colorScheme.hairlineBorderStrong,
-                    elevation = 4.dp,
+                    containerColor = scheme.glassSurface,
+                    borderColor = scheme.hairlineBorderStrong,
+                    shadowColor = scheme.brutalShadow,
+                    cornerRadius = 24.dp,
+                    borderWidth = 1.dp,
+                    shadowOffset = 3.dp,
                 )
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         ) {

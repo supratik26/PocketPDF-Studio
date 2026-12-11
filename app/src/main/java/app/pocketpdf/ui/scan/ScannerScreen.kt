@@ -11,7 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.ImageAnalysis
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -568,10 +568,10 @@ private fun CameraStep(
                 }
                 shutterButton()
                 Box(Modifier.widthIn(min = 104.dp), contentAlignment = Alignment.CenterEnd) {
-                    AnimatedVisibility(
+                    androidx.compose.animation.AnimatedVisibility(
                         visible = state.pages.isNotEmpty(),
-                        enter = fadeIn(Motion.quick()),
-                        exit = fadeOut(Motion.exit()),
+                        enter = fadeIn(Motion.maybeInstant(reduceMotion, Motion.quick())),
+                        exit = fadeOut(Motion.maybeInstant(reduceMotion, Motion.exit())),
                     ) {
                         Button(
                             onClick = viewModel::goToReview,
